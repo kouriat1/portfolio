@@ -219,7 +219,7 @@ export default function Quiz() {
                   fontSize: '0.875rem',
                   fontWeight: 600,
                   background: 'var(--purple-dim)',
-                  color: 'var(--purple)',
+                  color: 'var(--purple-text)',
                   border: '1px solid rgba(139,92,246,0.4)',
                   textDecoration: 'none',
                   letterSpacing: '0.05em',

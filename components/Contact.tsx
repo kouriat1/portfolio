@@ -171,6 +171,7 @@ export default function Contact() {
 
           {/* Body */}
           <div className="terminal-body" ref={bodyRef} onClick={() => inputRef.current?.focus()}>
+            <div role="log" aria-label="Terminal output">
             {history.map((entry, i) => (
               <div key={i}>
                 {entry.prompt && (
@@ -187,10 +188,11 @@ export default function Contact() {
                 )}
               </div>
             ))}
+            </div>
 
             {/* Input line */}
             {booted && (
-              <div className="terminal-line" style={{ marginTop: 8 }}>
+              <div className="terminal-line" style={{ marginTop: 8, alignItems: 'center' }}>
                 <span className="terminal-prompt">$</span>
                 <input
                   ref={inputRef}
@@ -198,16 +200,16 @@ export default function Contact() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKey}
-                  autoFocus
                   autoComplete="off"
                   spellCheck={false}
                   style={{
                     background: 'none',
                     border: 'none',
                     outline: 'none',
+                    minHeight: 44,
                     color: 'var(--text)',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '0.875rem',
+                    fontSize: '1rem',
                     flex: 1,
                     width: '100%',
                     caretColor: 'var(--cyan)',
@@ -231,7 +233,7 @@ export default function Contact() {
           }}
         >
           {[
-            { label: '📧 Email', href: 'mailto:medkouriat99@gmail.com ' },
+            { label: '📧 Email', href: 'mailto:medkouriat99@gmail.com' },
             { label: '💼 LinkedIn', href: 'https://www.linkedin.com/in/mohamed-kouriat/' },
             { label: '🐙 GitHub', href: 'https://github.com/kouriat1/' },
           ].map((link) => (

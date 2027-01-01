@@ -21,7 +21,7 @@ const JOURNEY = [
   },
   {
     year: ' September 2023 – September 2024',
-    role: 'Full Stack Develope',
+    role: 'Full Stack Developer',
     company: 'Atos',
     desc: 'Developed and maintained web applications using Next.js and NestJS. Worked on REST APIs, authentication with JWT, database integration with Prisma, and front-end/back-end feature implementation.',
     stack: ['Next.js', 'Nest.js', 'PostgreSQL', 'Docker', 'Prisma'],
@@ -81,106 +81,112 @@ export default function Journey() {
                     className="timeline-dot"
                     style={{ background: open === i ? 'var(--cyan)' : 'var(--bg)' }}
                   />
-                  <button
-                    id={`journey-item-${i}`}
-                    onClick={() => setOpen(open === i ? null : i)}
+                  <div
+                    className="glass"
                     style={{
-                      width: '100%',
-                      textAlign: 'left',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: 0,
+                      borderColor:
+                        open === i ? 'rgba(0,212,255,0.3)' : 'var(--border)',
+                      transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
                     }}
                   >
-                    <div
-                      className="glass "
+                    <button
+                      id={`journey-item-${i}`}
+                      type="button"
+                      aria-expanded={open === i}
+                      aria-controls={`journey-panel-${i}`}
+                      onClick={() => setOpen(open === i ? null : i)}
                       style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
                         padding: '16px 34px',
-                        borderColor:
-                          open === i ? 'rgba(0,212,255,0.3)' : 'var(--border)',
-                        transition: 'all 0.3s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 14,
                       }}
                     >
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 14,
-                        }}
-                      >
-                        <div>
-                          <span
-                            style={{
-                              fontSize: '0.7rem',
-                              fontFamily: 'var(--font-mono)',
-                              color: 'var(--cyan)',
-                              letterSpacing: '0.1em',
-                            }}
-                          >
-                            {item.year}
-                          </span>
-                          <div
-                            style={{
-                              fontWeight: 700,
-                              color: 'var(--text)',
-                              fontSize: '0.95rem',
-                              marginTop: 2,
-                            }}
-                          >
-                            {item.icon} {item.role}
-                          </div>
-                          <div
-                            style={{
-                              color: 'var(--text-muted)',
-                              fontSize: '0.8rem',
-                            }}
-                          >
-                            @ {item.company}
-                          </div>
-                        </div>
+                      <span>
                         <span
                           style={{
+                            display: 'block',
+                            fontSize: '0.75rem',
+                            fontFamily: 'var(--font-mono)',
                             color: 'var(--cyan)',
-                            transition: 'transform 0.3s ease',
-                            transform: open === i ? 'rotate(90deg)' : 'none',
-                            flexShrink: 0,
                           }}
                         >
-                          ▶
+                          {item.year.trim()}
                         </span>
-                      </div>
-
-                      {/* Accordion body */}
-                      <div
+                        <span
+                          style={{
+                            display: 'block',
+                            fontWeight: 700,
+                            color: 'var(--text)',
+                            fontSize: '0.95rem',
+                            marginTop: 2,
+                          }}
+                        >
+                          <span aria-hidden="true">{item.icon}</span> {item.role}
+                        </span>
+                        <span
+                          style={{
+                            display: 'block',
+                            color: 'var(--text-muted)',
+                            fontSize: '0.8rem',
+                          }}
+                        >
+                          @ {item.company}
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
                         style={{
-                          maxHeight: open === i ? 300 : 0,
-                          overflow: 'hidden',
-                          transition: 'max-height 0.4s ease',
+                          color: 'var(--cyan)',
+                          transition: 'transform 0.3s ease',
+                          transform: open === i ? 'rotate(90deg)' : 'none',
+                          flexShrink: 0,
                         }}
                       >
+                        ▶
+                      </span>
+                    </button>
+
+                    <div
+                      id={`journey-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`journey-item-${i}`}
+                      className={`accordion-body${open === i ? ' open' : ''}`}
+                    >
+                      <div>
                         <p
                           style={{
                             color: 'var(--text-muted)',
-                            fontSize: '0.85rem',
+                            fontSize: '0.875rem',
                             lineHeight: 1.7,
-                            marginTop: 12,
-                            marginBottom: 12,
+                            padding: '0 34px 12px',
                           }}
                         >
                           {item.desc}
                         </p>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 6,
+                            padding: '0 34px 16px',
+                          }}
+                        >
                           {item.stack.map((s) => (
-                            <span key={s} className="badge badge-cyan" style={{ fontSize: '0.7rem' }}>
+                            <span key={s} className="badge badge-cyan">
                               {s}
                             </span>
                           ))}
                         </div>
                       </div>
                     </div>
-                  </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -215,7 +221,7 @@ export default function Journey() {
                     <span
                       style={{
                         fontFamily: 'var(--font-mono)',
-                        color: skill.color,
+                        color: skill.color === 'var(--purple)' ? 'var(--purple-text)' : skill.color,
                         fontSize: '0.8rem',
                       }}
                     >

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 
 type Step = {
   id: string
@@ -38,6 +39,7 @@ export default function Pipeline() {
   const [result, setResult] = useState<boolean[]>([])
   const [score, setScore] = useState<number | null>(null)
   const dragIdx = useRef<number | null>(null)
+  const [announcement, setAnnouncement] = useState('')
 
   // Shuffle only on client after hydration
   useEffect(() => {
@@ -45,6 +47,17 @@ export default function Pipeline() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(shuffle(CORRECT_ORDER))
   }, [])
+
+  const move = (i: number, delta: -1 | 1) => {
+    const to = i + delta
+    if (to < 0 || to >= items.length) return
+    const arr = [...items]
+    ;[arr[i], arr[to]] = [arr[to], arr[i]]
+    // Reordering can move the focused button in the DOM and drop its focus.
+    flushSync(() => setItems(arr))
+    document.getElementById(`pipeline-${delta < 0 ? 'up' : 'down'}-${items[i].id}`)?.focus()
+    setAnnouncement(`${items[i].label} moved to position ${to + 1} of ${items.length}`)
+  }
 
   const handleDragStart = (i: number) => { dragIdx.current = i }
 
@@ -64,7 +77,9 @@ export default function Pipeline() {
     const res = items.map((item, i) => item.id === CORRECT_ORDER[i].id)
     setResult(res)
     setChecked(true)
-    setScore(res.filter(Boolean).length)
+    const total = res.filter(Boolean).length
+    setScore(total)
+    setAnnouncement(`${total} of ${CORRECT_ORDER.length} steps correct`)
   }
 
   const reset = () => {
@@ -72,6 +87,7 @@ export default function Pipeline() {
     setChecked(false)
     setResult([])
     setScore(null)
+    setAnnouncement('Steps shuffled')
     dragIdx.current = null
   }
 
@@ -84,7 +100,7 @@ export default function Pipeline() {
           </div>
           <h2 className="section-title gradient-text">Build the Pipeline</h2>
           <p className="section-subtitle">
-            Drag and drop the CI/CD stages into the correct order — can you ship like a pro?
+            Put the CI/CD stages into the correct order — can you ship like a pro?
           </p>
         </div>
 
@@ -101,10 +117,12 @@ export default function Pipeline() {
             color: 'var(--text-muted)',
           }}
         >
-          <span style={{ fontSize: '1.1rem' }}>🖱️</span>
-          Drag the steps below into the correct CI/CD pipeline order, then click{' '}
-          <strong style={{ color: 'var(--cyan)' }}>Check Order</strong> to see your score.
+          <p>
+            Drag the steps or use the arrows to put them in order, then select{' '}
+            <strong style={{ color: 'var(--cyan)' }}>Check Order</strong> to see your score.
+          </p>
         </div>
+        <div className="sr-only" role="status">{announcement}</div>
 
         {/* Pipeline steps */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
@@ -118,13 +136,14 @@ export default function Pipeline() {
                   ? result[i]
                     ? ' correct'
                     : ' wrong'
-                  : '')
+                  : '') +
+                (checked ? ' locked' : '')
               }
-              draggable
+              draggable={!checked}
               onDragStart={() => handleDragStart(i)}
               onDragOver={(e) => handleDragOver(e, i)}
               onDragEnd={handleDragEnd}
-              style={{ display: 'flex', alignItems: 'center', gap: 16 }}
+              style={{ display: 'flex', alignItems: 'center', gap: 12 }}
             >
               {/* Position number */}
               <div
@@ -159,12 +178,34 @@ export default function Pipeline() {
 
               {checked && (
                 <span style={{ fontSize: '1rem', flexShrink: 0 }}>
-                  {result[i] ? '✅' : '❌'}
+                  <span aria-hidden="true">{result[i] ? '✅' : '❌'}</span>
+                  <span className="sr-only">{result[i] ? 'Correct' : 'Wrong position'}</span>
                 </span>
               )}
 
+              {!checked && ([-1, 1] as const).map((delta) => {
+                const up = delta < 0
+                return (
+                  <button
+                    key={delta}
+                    id={`pipeline-${up ? 'up' : 'down'}-${step.id}`}
+                    type="button"
+                    className="pipeline-move"
+                    aria-label={`Move ${step.label} ${up ? 'up' : 'down'}`}
+                    aria-disabled={up ? i === 0 : i === items.length - 1}
+                    onClick={() => move(i, delta)}
+                  >
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={up ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6'} />
+                    </svg>
+                  </button>
+                )
+              })}
+
               {/* Drag handle */}
               <div
+                aria-hidden="true"
+                className="pipeline-handle"
                 style={{
                   color: 'var(--text-muted)',
                   fontSize: '0.9rem',

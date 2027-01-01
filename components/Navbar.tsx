@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const links = [
-  { href: '#about',    label: 'About' },
+  { href: '#hero',     label: 'About' },
   { href: '#journey',  label: 'Journey' },
   { href: '#certs',    label: 'Certs' },
   { href: '#projects', label: 'Projects' },
@@ -14,12 +14,24 @@ const links = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const burgerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 40)
     window.addEventListener('scroll', handler)
     return () => window.removeEventListener('scroll', handler)
   }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMobileOpen(false)
+      burgerRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
 
   return (
     <header
@@ -75,7 +87,7 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="https://github.com"
+            href="https://github.com/kouriat1/"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-glow"
@@ -87,14 +99,18 @@ export default function Navbar() {
 
         {/* Mobile Burger */}
         <button
-          aria-label="Toggle menu"
+          ref={burgerRef}
+          aria-label="Menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMobileOpen(!mobileOpen)}
           style={{
             display: 'none',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            padding: 8,
+            padding: '14px 11px',
+            marginRight: -11,
           }}
           className="burger-btn"
         >
@@ -107,6 +123,7 @@ export default function Navbar() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div
+          id="mobile-menu"
           style={{
             background: 'rgba(6,11,24,0.98)',
             backdropFilter: 'blur(20px)',
