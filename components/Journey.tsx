@@ -29,8 +29,8 @@ export const JOURNEY = [
   },
   {
     year: 'September 2022 – September 2023',
-    role: 'OUT',
-    company: 'Full Stack Developer',
+    role: 'Full Stack Developer',
+    company: 'OUT',
     desc: 'Developed and maintained internal mobile applications using C#, ASP.NET MVC, and Xamarin. Implemented SQL Server databases and built APIs for data management and system integrations.',
     stack: ['C#', 'ASP.NET MVC', 'Xamarin', 'SQL Server', 'API'],
     icon: '🖥️',
