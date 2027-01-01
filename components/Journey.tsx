@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-const JOURNEY = [
+export const JOURNEY = [
   {
     year: 'September 2025 – December 2025',
     role: 'DevOps Engineer',
@@ -20,7 +20,7 @@ const JOURNEY = [
     icon: '⚙️',
   },
   {
-    year: ' September 2023 – September 2024',
+    year: 'September 2023 – September 2024',
     role: 'Full Stack Developer',
     company: 'Atos',
     desc: 'Developed and maintained web applications using Next.js and NestJS. Worked on REST APIs, authentication with JWT, database integration with Prisma, and front-end/back-end feature implementation.',
@@ -117,7 +117,7 @@ export default function Journey() {
                             color: 'var(--cyan)',
                           }}
                         >
-                          {item.year.trim()}
+                          {item.year}
                         </span>
                         <span
                           style={{

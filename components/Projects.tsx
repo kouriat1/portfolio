@@ -19,7 +19,7 @@ const alpha = (color: string, pct: number) =>
 // Lightened so brand colours stay readable as small text on the dark cards.
 const readable = (color: string) => `color-mix(in srgb, ${color} 60%, white)`
 
-const PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     name: 'mkplateforme',
     desc: 'Full-stack SaaS portfolio platform on GCP. NestJS backend with Prisma/PostgreSQL, Next.js frontend, all containerized on Cloud Run with Terraform-managed infrastructure.',

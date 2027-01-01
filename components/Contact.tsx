@@ -1,9 +1,13 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { JOURNEY } from './Journey'
+import { CERTS } from './Certifications'
+import { PROJECTS } from './Projects'
 
 type HistoryEntry = { prompt?: string; output: string; type?: 'success' | 'error' | 'info' }
 
+// Experience, projects and certifications reuse the page's data so they cannot drift apart.
 const COMMANDS: Record<string, () => HistoryEntry[]> = {
   help: () => [
     { output: '━━━ Available commands ━━━', type: 'info' },
@@ -34,20 +38,13 @@ const COMMANDS: Record<string, () => HistoryEntry[]> = {
   ],
   experience: () => [
     { output: '━━━ Work Experience ━━━', type: 'info' },
-    { output: '  2025–now  DevOps Engineer @ Cloud-Native Corp' },
-    { output: '  2022–2024 Infra Engineer @ FinTech Startup' },
-    { output: '  2021–2022 SRE @ E-commerce Leader' },
-    { output: '  2019–2021 Linux Admin @ Managed Services' },
+    ...JOURNEY.map((j) => ({ output: `  ${j.year} — ${j.role} @ ${j.company}` })),
   ],
   projects: () => [
     { output: '━━━ Featured Projects ━━━', type: 'info' },
-    { output: '  → mkplateforme       Full-stack SaaS on GCP' },
-    { output: '  → k8s-gitops-starter GitOps Kubernetes template' },
-    { output: '  → terraform-gcp-modules Reusable GCP modules' },
-    { output: '  → obs-stack          Prometheus+Grafana+Loki kit' },
-    { output: '  → cost-sentinel      GCP cost anomaly bot' },
+    ...PROJECTS.map((p) => ({ output: `  → ${p.name}` })),
     { output: '' },
-    { output: '  github.com/mohamed — all repos', type: 'info' },
+    { output: '  github.com/kouriat1 — all repos', type: 'info' },
   ],
   contact: () => [
     { output: '━━━ Contact ━━━', type: 'info' },
@@ -59,12 +56,9 @@ const COMMANDS: Record<string, () => HistoryEntry[]> = {
   ],
   certifications: () => [
     { output: '━━━ Certifications ━━━', type: 'info' },
-    { output: '  ✅ GCP Professional Cloud DevOps Engineer — 2024' },
-    { output: '  ✅ CKA — Certified Kubernetes Administrator — 2023' },
-    { output: '  ✅ CKAD — Certified Kubernetes App Dev — 2023' },
-    { output: '  ✅ HashiCorp Terraform Associate — 2023' },
-    { output: '  ✅ AWS Solutions Architect Associate — 2022' },
-    { output: '  ✅ LFCS — Linux Foundation — 2021' },
+    ...CERTS.map((c) => ({
+      output: `  ✅ ${c.name.replace('\n', ' ')} (${c.issuer}) — ${c.year}`,
+    })),
   ],
 }
 

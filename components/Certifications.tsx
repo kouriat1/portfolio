@@ -14,7 +14,7 @@ type Cert = {
   url?: string
 }
 
-const CERTS: Cert[] = [
+export const CERTS: Cert[] = [
   {
     name: 'Develop Serverless Applications on Cloud Run',
     shortName: 'GCP DevOps',
