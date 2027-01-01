@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 const HOBBIES = [
   {
     front: {
@@ -37,7 +39,7 @@ const HOBBIES = [
       desc: 'Self-taught guitarist. Rock, blues, fingerpicking. Music is the only thing that\'s harder to automate than legacy systems.',
       fun: '"git commit -m \'fix: added soulful solo\'"',
     },
-    color: 'var(--purple)',
+    color: 'var(--purple-text)',
     glow: 'var(--purple-glow)',
   },
   {
@@ -82,6 +84,8 @@ const HOBBIES = [
 ]
 
 export default function Hobbies() {
+  const [flipped, setFlipped] = useState<number | null>(null)
+
   return (
     <section id="hobbies" className="section">
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
@@ -91,7 +95,7 @@ export default function Hobbies() {
           </div>
           <h2 className="section-title gradient-text">Beyond the Terminal</h2>
           <p className="section-subtitle">
-            Hover the cards to see what I do when the servers are running fine
+            Flip the cards to see what I do when the servers are running fine
           </p>
         </div>
 
@@ -103,9 +107,12 @@ export default function Hobbies() {
           }}
         >
           {HOBBIES.map((h, i) => (
-            <div
+            <button
               key={i}
+              type="button"
               className="flip-card"
+              aria-pressed={flipped === i}
+              onClick={() => setFlipped(flipped === i ? null : i)}
               style={{ height: 200 }}
             >
               <div className="flip-card-inner">
@@ -132,8 +139,8 @@ export default function Hobbies() {
                       {h.front.subtitle}
                     </div>
                   </div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.7rem', letterSpacing: '0.08em' }}>
-                    Hover to discover ↗
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem', letterSpacing: '0.08em' }}>
+                    Flip to discover
                   </div>
                 </div>
 
@@ -145,6 +152,7 @@ export default function Hobbies() {
                     flexDirection: 'column',
                     justifyContent: 'center',
                     padding: 20,
+                    textAlign: 'left',
                     background: 'var(--bg-card)',
                     borderColor: h.glow,
                     boxShadow: `0 0 30px ${h.glow}`,
@@ -156,7 +164,7 @@ export default function Hobbies() {
                   <p
                     style={{
                       fontFamily: 'var(--font-mono)',
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       color: h.color,
                       fontStyle: 'italic',
                     }}
@@ -165,7 +173,7 @@ export default function Hobbies() {
                   </p>
                 </div>
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </div>

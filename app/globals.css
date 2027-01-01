@@ -10,12 +10,13 @@
   --cyan-dim:   rgba(0, 212, 255, 0.15);
   --cyan-glow:  rgba(0, 212, 255, 0.4);
   --purple:     #8b5cf6;
+  --purple-text:#a78bfa;
   --purple-dim: rgba(139, 92, 246, 0.15);
   --purple-glow:rgba(139, 92, 246, 0.4);
   --green:      #10d979;
   --red:        #f43f5e;
   --text:       #e2e8f0;
-  --text-muted: #64748b;
+  --text-muted: #8a9bb3;
   --text-dim:   #94a3b8;
   --font-sans:  var(--font-geist-sans), 'Inter', system-ui, sans-serif;
   --font-mono:  var(--font-geist-mono), 'JetBrains Mono', monospace;
@@ -32,6 +33,16 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
+
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 body {
   background: var(--bg);
@@ -176,6 +187,7 @@ body {
   font-family: var(--font-mono);
   overflow: hidden;
 }
+.terminal:focus-within { border-color: var(--cyan); }
 .terminal-bar {
   background: #0a1628;
   padding: 10px 16px;
@@ -234,14 +246,27 @@ body {
 }
 
 /* ─── 3D Card Flip ───────────────────────────────────────────── */
-.flip-card { perspective: 1000px; }
+.flip-card {
+  perspective: 1000px;
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.flip-card:focus-visible { border-radius: 16px; }
 .flip-card-inner {
   position: relative;
   width: 100%; height: 100%;
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+.flip-card[aria-pressed='true'] .flip-card-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+}
 .flip-card-front, .flip-card-back {
   position: absolute;
   width: 100%; height: 100%;
@@ -261,6 +286,23 @@ body {
   user-select: none;
 }
 .pipeline-step:active { cursor: grabbing; }
+.pipeline-step.locked { cursor: default; }
+.pipeline-move {
+  width: 36px; height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.pipeline-move:hover:not([aria-disabled='true']) { color: var(--cyan); border-color: var(--cyan); }
+.pipeline-move[aria-disabled='true'] { opacity: 0.35; cursor: default; }
+@media (max-width: 480px) { .pipeline-handle { display: none; } }
 .pipeline-step.dragging {
   opacity: 0.5;
   border-color: var(--cyan);
@@ -299,6 +341,16 @@ body {
 .delay-600 { animation-delay: 0.6s; }
 .delay-700 { animation-delay: 0.7s; }
 
+/* ─── Accordion ──────────────────────────────────────────────── */
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s ease, visibility 0.4s;
+}
+.accordion-body.open { grid-template-rows: 1fr; visibility: visible; }
+.accordion-body > div { overflow: hidden; min-height: 0; }
+
 /* ─── Skill Bar ──────────────────────────────────────────────── */
 .skill-bar {
   height: 4px;
@@ -326,7 +378,7 @@ body {
   background: var(--bg-card);
 }
 .badge-cyan   { border-color: rgba(0,212,255,0.4);   color: var(--cyan);   background: var(--cyan-dim); }
-.badge-purple { border-color: rgba(139,92,246,0.4); color: var(--purple); background: var(--purple-dim); }
+.badge-purple { border-color: rgba(139,92,246,0.4); color: var(--purple-text); background: var(--purple-dim); }
 .badge-green  { border-color: rgba(16,217,121,0.4); color: var(--green);  background: rgba(16,217,121,0.08); }
 
 /* ─── Nav ────────────────────────────────────────────────────── */
@@ -384,3 +436,15 @@ body {
 }
 .project-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
 .project-card:hover::before { opacity: 1; }
+
+/* The stacked mobile hero is taller than the screen, so the hint would cover the photo. */
+@media (max-width: 768px) { .scroll-hint { display: none !important; } }
+
+/* ─── Reduced Motion ─────────────────────────────────────────── */
+/* Stops decorative loops and movement; colour and state changes stay. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; }
+  .flip-card-inner, .accordion-body, .skill-bar-fill { transition: none; }
+  .project-card:hover { transform: none; }
+}

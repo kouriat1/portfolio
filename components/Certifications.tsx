@@ -1,6 +1,20 @@
 'use client'
 
-const CERTS = [
+type Cert = {
+  name: string
+  shortName: string
+  issuer: string
+  icon: string
+  color: string
+  glow: string
+  border: string
+  year: string
+  id: string
+  /** Public verification URL. The card is a link only when this is set. */
+  url?: string
+}
+
+export const CERTS: Cert[] = [
   {
     name: 'Develop Serverless Applications on Cloud Run',
     shortName: 'GCP DevOps',
@@ -11,7 +25,7 @@ const CERTS = [
     border: 'rgba(66,133,244,0.3)',
     year: '2024',
     id: 'GCP-DEVOPS-2024',
-    url: '#',
+    url: undefined,
   },
   {
     name: 'Integrate Vertex AI Search and Conversation into Voice and Chat Apps',
@@ -23,7 +37,7 @@ const CERTS = [
     border: 'rgba(50,108,229,0.3)',
     year: '2024',
     id: 'GCP-AI',
-    url: '#',
+    url: undefined,
   },
   {
     name: 'HashiCorp Certified:\nTerraform Associate',
@@ -35,7 +49,7 @@ const CERTS = [
     border: 'rgba(123,66,188,0.3)',
     year: '2023',
     id: 'TF-ASSOC-2023',
-    url: '#',
+    url: undefined,
   },
   {
     name: 'IT Essentials',
@@ -47,7 +61,7 @@ const CERTS = [
     border: 'rgba(255,153,0,0.3)',
     year: '2018',
     id: 'IT-ESSENTIALS',
-    url: '#',
+    url: undefined,
   },
   {
     name: 'Session de l\'etudiant Créateur',
@@ -59,10 +73,25 @@ const CERTS = [
     border: 'rgba(0,216,255,0.3)',
     year: '2020',
     id: 'CKAD-2023',
-    url: '#',
+    url: undefined,
   },
 
 ]
+
+function CertLink({ cert, children }: { cert: Cert; children: React.ReactNode }) {
+  if (!cert.url) return <div>{children}</div>
+  return (
+    <a
+      href={cert.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`View ${cert.shortName} certificate`}
+      style={{ textDecoration: 'none', display: 'block' }}
+    >
+      {children}
+    </a>
+  )
+}
 
 export default function Certifications() {
   return (
@@ -81,22 +110,16 @@ export default function Certifications() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
             gap: 20,
           }}
         >
           {CERTS.map((cert) => (
-            <a
-              key={cert.id}
-              href={cert.url}
-              aria-label={`View ${cert.shortName} certificate`}
-              style={{ textDecoration: 'none', display: 'block' }}
-            >
+            <CertLink key={cert.id} cert={cert}>
               <div
                 className="glass"
                 style={{
                   padding: '24px',
-                  cursor: 'pointer',
                   transition: 'all 0.3s ease',
                   position: 'relative',
                   overflow: 'hidden',
@@ -168,8 +191,8 @@ export default function Certifications() {
                       <span
                         style={{
                           fontFamily: 'var(--font-mono)',
-                          fontSize: '0.7rem',
-                          color: cert.color,
+                          fontSize: '0.75rem',
+                          color: `color-mix(in srgb, ${cert.color} 60%, white)`,
                           border: `1px solid ${cert.border}`,
                           padding: '2px 8px',
                           borderRadius: 4,
@@ -179,7 +202,7 @@ export default function Certifications() {
                       </span>
                       <span
                         style={{
-                          fontSize: '0.7rem',
+                          fontSize: '0.75rem',
                           color: 'var(--text-muted)',
                           fontFamily: 'var(--font-mono)',
                         }}
@@ -190,7 +213,7 @@ export default function Certifications() {
                   </div>
                 </div>
               </div>
-            </a>
+            </CertLink>
           ))}
         </div>
       </div>

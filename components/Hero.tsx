@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 
 const ROLES = [
   'DevOps Engineer',
@@ -42,12 +42,25 @@ const SOCIALS = [
   },
 ]
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+const subscribeMotion = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED_MOTION)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+
 export default function Hero() {
+  const reducedMotion = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  )
   const [roleIdx, setRoleIdx] = useState(0)
   const [displayed, setDisplayed] = useState('')
   const [typing, setTyping] = useState(true)
 
   useEffect(() => {
+    if (reducedMotion) return
     const current = ROLES[roleIdx]
     if (typing) {
       if (displayed.length < current.length) {
@@ -67,7 +80,7 @@ export default function Hero() {
         setTyping(true)
       }
     }
-  }, [displayed, typing, roleIdx])
+  }, [displayed, typing, roleIdx, reducedMotion])
 
   return (
     <section
@@ -149,9 +162,10 @@ export default function Hero() {
               gap: 6,
             }}
           >
-            <span style={{ color: 'var(--cyan)' }}>$</span>
-            <span>{displayed}</span>
-            <span className="terminal-cursor" style={{ height: '1.2em', width: 6 }} />
+            <span className="sr-only">{ROLES.join(', ')}</span>
+            <span aria-hidden="true" style={{ color: 'var(--cyan)' }}>$</span>
+            <span aria-hidden="true">{reducedMotion ? ROLES[0] : displayed}</span>
+            <span aria-hidden="true" className="terminal-cursor" style={{ height: '1.2em', width: 6 }} />
           </div>
 
           <p
@@ -317,6 +331,8 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <div
+        className="scroll-hint"
+        aria-hidden="true"
         style={{
           position: 'absolute',
           bottom: 32,

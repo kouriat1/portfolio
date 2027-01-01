@@ -1,6 +1,25 @@
 'use client'
 
-const PROJECTS = [
+type Project = {
+  name: string
+  desc: string
+  stack: string[]
+  icon: string
+  color: string
+  gradient: string
+  /** Full repository / demo URL. The link is hidden while undefined. */
+  github?: string
+  demo?: string
+  stars: number
+}
+
+// `color` can be a CSS variable, so alpha suffixes like `${color}33` are invalid.
+const alpha = (color: string, pct: number) =>
+  `color-mix(in srgb, ${color} ${pct}%, transparent)`
+// Lightened so brand colours stay readable as small text on the dark cards.
+const readable = (color: string) => `color-mix(in srgb, ${color} 60%, white)`
+
+export const PROJECTS: Project[] = [
   {
     name: 'mkplateforme',
     desc: 'Full-stack SaaS portfolio platform on GCP. NestJS backend with Prisma/PostgreSQL, Next.js frontend, all containerized on Cloud Run with Terraform-managed infrastructure.',
@@ -8,8 +27,8 @@ const PROJECTS = [
     icon: '🚀',
     color: 'var(--cyan)',
     gradient: 'linear-gradient(135deg, rgba(0,212,255,0.08), rgba(139,92,246,0.08))',
-    github: 'https://github.com',
-    demo: '#',
+    github: undefined,
+    demo: undefined,
     stars: 48,
   },
   {
@@ -19,7 +38,7 @@ const PROJECTS = [
     icon: '⎈',
     color: '#326CE5',
     gradient: 'linear-gradient(135deg, rgba(50,108,229,0.08), rgba(0,212,255,0.08))',
-    github: 'https://github.com',
+    github: undefined,
     demo: undefined,
     stars: 127,
   },
@@ -30,7 +49,7 @@ const PROJECTS = [
     icon: '🔷',
     color: '#7B42BC',
     gradient: 'linear-gradient(135deg, rgba(123,66,188,0.08), rgba(139,92,246,0.08))',
-    github: 'https://github.com',
+    github: undefined,
     demo: undefined,
     stars: 84,
   },
@@ -41,8 +60,8 @@ const PROJECTS = [
     icon: '📊',
     color: '#F46800',
     gradient: 'linear-gradient(135deg, rgba(244,104,0,0.08), rgba(245,158,11,0.08))',
-    github: 'https://github.com',
-    demo: '#',
+    github: undefined,
+    demo: undefined,
     stars: 62,
   },
   {
@@ -52,7 +71,7 @@ const PROJECTS = [
     icon: '⚡',
     color: 'var(--green)',
     gradient: 'linear-gradient(135deg, rgba(16,217,121,0.08), rgba(0,212,255,0.06))',
-    github: 'https://github.com',
+    github: undefined,
     demo: undefined,
     stars: 31,
   },
@@ -63,7 +82,7 @@ const PROJECTS = [
     icon: '💰',
     color: '#FCC624',
     gradient: 'linear-gradient(135deg, rgba(252,198,36,0.08), rgba(245,158,11,0.06))',
-    github: 'https://github.com',
+    github: undefined,
     demo: undefined,
     stars: 19,
   },
@@ -86,7 +105,7 @@ export default function Projects() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
             gap: 20,
           }}
         >
@@ -114,7 +133,7 @@ export default function Projects() {
                         height: 44,
                         borderRadius: 10,
                         background: p.gradient,
-                        border: `1px solid ${p.color}33`,
+                        border: `1px solid ${alpha(p.color, 30)}`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -127,7 +146,7 @@ export default function Projects() {
                       <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text)' }}>
                         {p.name}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: '0.72rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: '0.75rem' }}>
                         ⭐ {p.stars} stars
                       </div>
                     </div>
@@ -135,38 +154,40 @@ export default function Projects() {
 
                   {/* Links */}
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`GitHub repo for ${p.name}`}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 8,
-                        border: '1px solid var(--border)',
-                        background: 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'var(--text-muted)',
-                        textDecoration: 'none',
-                        fontSize: '0.9rem',
-                        transition: 'all 0.2s ease',
-                      }}
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget as HTMLAnchorElement
-                        el.style.color = p.color
-                        el.style.borderColor = `${p.color}66`
-                      }}
-                      onMouseLeave={(e) => {
-                        const el = e.currentTarget as HTMLAnchorElement
-                        el.style.color = 'var(--text-muted)'
-                        el.style.borderColor = 'var(--border)'
-                      }}
-                    >
-                      ↗
-                    </a>
+                    {p.github && (
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`GitHub repo for ${p.name}`}
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 8,
+                          border: '1px solid var(--border)',
+                          background: 'transparent',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'var(--text-muted)',
+                          textDecoration: 'none',
+                          fontSize: '0.9rem',
+                          transition: 'all 0.2s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          const el = e.currentTarget as HTMLAnchorElement
+                          el.style.color = p.color
+                          el.style.borderColor = alpha(p.color, 40)
+                        }}
+                        onMouseLeave={(e) => {
+                          const el = e.currentTarget as HTMLAnchorElement
+                          el.style.color = 'var(--text-muted)'
+                          el.style.borderColor = 'var(--border)'
+                        }}
+                      >
+                        ↗
+                      </a>
+                    )}
                     {p.demo && (
                       <a
                         href={p.demo}
@@ -174,11 +195,11 @@ export default function Projects() {
                         rel="noopener noreferrer"
                         aria-label={`Live demo for ${p.name}`}
                         style={{
-                          width: 32,
-                          height: 32,
+                          width: 44,
+                          height: 44,
                           borderRadius: 8,
-                          border: `1px solid ${p.color}66`,
-                          background: `${p.color}15`,
+                          border: `1px solid ${alpha(p.color, 40)}`,
+                          background: alpha(p.color, 10),
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -198,7 +219,7 @@ export default function Projects() {
                 <p
                   style={{
                     color: 'var(--text-muted)',
-                    fontSize: '0.82rem',
+                    fontSize: '0.875rem',
                     lineHeight: 1.7,
                     marginBottom: 16,
                   }}
@@ -214,11 +235,11 @@ export default function Projects() {
                       style={{
                         padding: '3px 10px',
                         borderRadius: 999,
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         fontWeight: 600,
-                        border: `1px solid ${p.color}33`,
-                        color: p.color,
-                        background: `${p.color}10`,
+                        border: `1px solid ${alpha(p.color, 30)}`,
+                        color: readable(p.color),
+                        background: alpha(p.color, 10),
                       }}
                     >
                       {s}
@@ -232,7 +253,7 @@ export default function Projects() {
 
         <div style={{ textAlign: 'center', marginTop: 40 }}>
           <a
-            href="https://github.com"
+            href="https://github.com/kouriat1/"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-glow"
